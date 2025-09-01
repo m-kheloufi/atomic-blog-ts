@@ -1,69 +1,71 @@
-# React + TypeScript + Vite
+📘 Atomic Blog – Context API Example
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This project is a small blog application that demonstrates the difference between passing props manually and using React Context API to manage and share state between components.
 
-Currently, two official plugins are available:
+🔴 Before Context API (the traditional way)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+In the first version, we used useState inside App to store:
 
-## Expanding the ESLint configuration
+All posts (posts).
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+The search query (searchQuery).
 
-```js
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Dark mode state (isFakeDark).
 
-      // Remove tseslint.configs.recommended and replace with this
-      ...tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      ...tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      ...tseslint.configs.stylisticTypeChecked,
+Then we passed these values (and functions like onAddPost, onClearPosts) as props down to many components:
+Header → SearchPosts,
+Header → Results,
+Main → FormAddPost,
+Archive → onAddPost, etc.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+⚠️ This caused what’s called prop drilling: passing props through multiple layers until they reach the components that actually need them.
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+🟢 After Context API
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+We created PostContext using createContext.
 
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+We wrapped the app with PostProvider, which is responsible for storing and managing:
+
+Posts (posts, including search filtering).
+
+Functions such as onAddPost and onClearPosts.
+
+The search query (searchQuery) and its setter.
+
+We created a custom hook usePostContext to easily access the context instead of calling useContext everywhere.
+
+Now, instead of passing props manually, any component can simply call:
+
+const { posts, onAddPost, searchQuery, setSearchQuery } = usePostContext();
+
+directly without receiving props.
+
+✅ Result: cleaner code, easier to maintain, and more scalable.
+
+📝 Key Learnings
+
+Prop drilling makes code harder to maintain and scale.
+
+Context API allows us to share state across distant components without passing props.
+
+Splitting the logic into a Provider and a custom hook (usePostContext) makes the code cleaner.
+
+The Provider needs children:
+
+const PostProvider: React.FC<{ children: ReactNode }>
+
+Derived state (like searchedPosts) can be computed inside the Provider and shared across components.
+
+With ESLint and Fast Refresh, it’s better to separate files:
+
+PostContext.tsx → Provider
+
+usePostContext.ts → Hook
+
+🚀 Conclusion
+
+The old approach worked, but became complex as the project grew.
+
+The new approach with Context API provides a single source of truth and keeps state management organized.
+
+This is a great first step before moving to larger state management libraries like Redux or Zustand.
